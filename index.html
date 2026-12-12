@@ -1,17 +1,936 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>问卷星云 · 在线问卷调查系统</title>
-  <link rel="stylesheet" href="css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OnlyU · 同频共振</title>
+<style>
+/* ================= OnlyU 性格匹配 - 黑红风格 ================= */
+:root {
+  --red: #ff2b2b;
+  --red-dark: #d91e1e;
+  --bg: #0a0a0a;
+  --ink: #f2f2f2;
+  --gray: #8b8b8b;
+  --gray-2: #5a5a5a;
+  --line: #2a2a2a;
+  --card: #141414;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+button, input { font-family: inherit; font-size: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+#app { position: relative; min-height: 100vh; }
+
+/* ---------- 装饰背景 ---------- */
+.deco { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.grid-bg {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle, #2a2a2a 0.6px, transparent 0.7px);
+  background-size: 5px 5px; opacity: .5;
+}
+.slash { position: absolute; inset: 0; width: 100%; height: 100%; }
+.slash path { fill: none; stroke: var(--red); stroke-width: 1; opacity: .55; }
+
+/* ---------- 顶部导航 ---------- */
+.oh { position: relative; z-index: 10; border-bottom: 1px solid var(--line); }
+.oh-in {
+  max-width: 520px; margin: 0 auto; padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo { font-size: 24px; font-weight: 900; font-style: italic; letter-spacing: -1.5px; }
+.logo span { color: #fff; }
+.logo b { color: var(--red); }
+.oh-right { display: flex; gap: 4px; }
+.oh-link {
+  padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: 600;
+  color: var(--gray); background: transparent; transition: .15s;
+}
+.oh-link:hover, .oh-link.on { color: var(--ink); background: #1c1c1c; }
+
+/* ---------- 页面容器 ---------- */
+.page {
+  position: relative; z-index: 5; max-width: 520px;
+  margin: 0 auto; padding: 30px 22px 80px; min-height: calc(100vh - 58px);
+  display: flex; flex-direction: column;
+}
+
+/* ---------- 首页 ---------- */
+.tagline { margin-bottom: 16px; }
+.tagline span {
+  display: inline-block; border: 1px solid var(--red); color: var(--red);
+  padding: 3px 10px; border-radius: 3px; font-size: 12px; font-weight: 600; letter-spacing: 1px;
+}
+.hero-title { font-size: 40px; font-weight: 900; line-height: 1.18; letter-spacing: -1px; }
+.hero-title em { font-style: normal; color: var(--red); }
+.lead { margin-top: 22px; font-size: 16px; font-weight: 600; }
+.lead-sub { margin-top: 6px; color: var(--gray); font-size: 13px; line-height: 1.8; }
+.lead-sub b { color: var(--ink); }
+.steps { margin-top: 34px; border-top: 1px solid var(--line); }
+.step {
+  display: flex; align-items: center; gap: 14px;
+  padding: 18px 0; border-bottom: 1px solid var(--line);
+}
+.step .num {
+  width: 30px; height: 30px; border-radius: 50%; flex: none;
+  background: var(--red); color: #fff; display: grid; place-items: center;
+  font-size: 14px; font-weight: 700;
+}
+.step .txt { display: flex; flex-direction: column; }
+.step .txt b { font-size: 16px; font-weight: 700; }
+.step .txt span { color: var(--gray); font-size: 12px; margin-top: 2px; }
+.big-btn {
+  margin-top: auto; width: 100%; padding: 17px; border-radius: 6px;
+  background: var(--red); color: #fff; font-size: 17px; font-weight: 700;
+  letter-spacing: 1px; transition: .18s; box-shadow: 0 6px 24px rgba(255,43,43,.25);
+}
+.big-btn:hover { background: var(--red-dark); }
+.foot-note { text-align: center; color: var(--gray-2); font-size: 12px; margin-top: 14px; }
+.foot-note a { color: var(--gray-2); text-decoration: underline; text-underline-offset: 2px; }
+.foot-note a:hover { color: var(--red); }
+
+/* ---------- 问卷页 ---------- */
+.quiz-progress {
+  text-align: right; font-size: 14px; color: var(--gray); font-weight: 600; letter-spacing: 1px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--line);
+}
+.quiz-progress span { color: var(--ink); font-size: 16px; font-weight: 800; }
+.q-block { flex: 1; padding-top: 36px; }
+.q-mark {
+  display: inline-block; color: var(--red); font-size: 13px; font-weight: 800;
+  letter-spacing: 1px; border-bottom: 2px solid var(--red); padding-bottom: 2px;
+}
+.q-title { font-size: 30px; font-weight: 900; margin-top: 16px; letter-spacing: -0.5px; }
+.q-sub { color: var(--gray); font-size: 13px; margin-top: 8px; }
+.fill-input {
+  width: 100%; margin-top: 30px; padding: 12px 2px;
+  background: transparent; border: none; border-bottom: 2px solid var(--red);
+  color: var(--ink); font-size: 22px; outline: none;
+}
+.fill-input::placeholder { color: var(--gray-2); }
+.area-select {
+  width: 100%; margin-top: 28px; padding: 14px 16px;
+  background: #141414; color: var(--ink); font-size: 16px;
+  border: 1px solid var(--line); border-radius: 8px; outline: none; appearance: none;
+}
+.area-select:focus { border-color: var(--red); }
+.area-select option { background: #141414; color: var(--ink); }
+.opt-list { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
+.opt {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
+  transition: .15s; font-size: 15px; background: rgba(20,20,20,.6);
+}
+.opt:hover { border-color: #555; }
+.opt.sel { border-color: var(--red); background: rgba(255,43,43,.08); }
+.radio, .checkbox {
+  width: 18px; height: 18px; border: 1.5px solid var(--gray); flex: none;
+  display: grid; place-items: center; color: var(--red); font-size: 12px;
+}
+.radio { border-radius: 50%; }
+.checkbox { border-radius: 3px; }
+.opt.sel .radio, .opt.sel .checkbox { border-color: var(--red); }
+.q-error { color: var(--red); font-size: 13px; margin-top: 14px; min-height: 20px; }
+.quiz-actions {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 28px;
+}
+.back-btn { color: var(--gray); font-size: 13px; padding: 10px 0; background: transparent; border: none; }
+.back-btn:hover { color: var(--ink); }
+.next-btn {
+  padding: 13px 40px; border-radius: 6px; background: var(--red); color: #fff;
+  font-size: 15px; font-weight: 700; transition: .18s; margin-left: auto;
+}
+.next-btn:hover { background: var(--red-dark); }
+.next-btn.off { background: #3a3a3a; color: #888; box-shadow: none; }
+.next-btn.off:hover { background: #444; }
+
+/* ---------- 完成页 ---------- */
+.done-page { align-items: center; text-align: center; padding-top: 60px; }
+.done-icon {
+  width: 76px; height: 76px; border-radius: 50%; border: 2px solid var(--red);
+  color: var(--red); display: grid; place-items: center; font-size: 40px; font-weight: 700;
+}
+.done-title { font-size: 26px; font-weight: 900; margin-top: 22px; }
+.done-sub { color: var(--gray); font-size: 14px; line-height: 1.8; margin-top: 10px; }
+.done-card {
+  width: 100%; margin-top: 30px; padding: 20px; text-align: left;
+  background: rgba(20,20,20,.85); border: 1px solid var(--line); border-radius: 10px;
+}
+.done-card-h { font-size: 14px; font-weight: 700; margin-bottom: 16px; }
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+.bar-label { width: 62px; flex: none; font-size: 12px; color: var(--gray); }
+.bar-track { flex: 1; height: 8px; background: #222; border-radius: 4px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: 4px; }
+.bar-val { width: 58px; text-align: right; flex: none; font-size: 11px; color: var(--gray); }
+.done-tags { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.done-tags span { color: var(--red); font-size: 13px; }
+
+/* ---------- 管理后台 ---------- */
+.admin-login-page { justify-content: center; align-items: center; }
+.login-card {
+  width: 100%; padding: 32px 26px; background: rgba(20,20,20,.9);
+  border: 1px solid var(--line); border-radius: 12px; text-align: center;
+}
+.login-icon { font-size: 40px; }
+.login-card h2 { font-size: 22px; margin-top: 12px; }
+.login-card p { color: var(--gray); font-size: 13px; margin-top: 6px; }
+.login-card .fill-input { text-align: center; font-size: 18px; }
+.login-card .big-btn { margin-top: 24px; }
+.hint { color: var(--gray-2); font-size: 12px; margin-top: 16px; }
+.admin-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.admin-head h2 { font-size: 22px; font-weight: 800; }
+.admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-ghost-sm {
+  padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px;
+  color: var(--gray); font-size: 12px; background: transparent;
+}
+.btn-ghost-sm:hover { border-color: var(--red); color: var(--red); }
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+.sum-card {
+  padding: 16px; background: rgba(20,20,20,.85); border: 1px solid var(--line);
+  border-radius: 8px; text-align: center;
+}
+.sum-card span { display: block; color: var(--gray); font-size: 12px; }
+.sum-card b { display: block; font-size: 28px; margin-top: 4px; color: var(--red); }
+.tabs { display: flex; gap: 4px; margin-top: 24px; border-bottom: 1px solid var(--line); }
+.tabs button {
+  padding: 10px 16px; color: var(--gray); font-size: 14px; font-weight: 600;
+  border: none; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  background: transparent;
+}
+.tabs button.on { color: var(--ink); border-color: var(--red); }
+#admin-content { margin-top: 18px; }
+.table-card {
+  background: rgba(20,20,20,.85); border: 1px solid var(--line);
+  border-radius: 10px; padding: 18px; margin-bottom: 14px;
+}
+.table-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.table-no { font-size: 16px; font-weight: 800; }
+.zone-tag { font-style: normal; font-size: 11px; font-weight: 600; color: var(--red); border: 1px solid var(--red); padding: 1px 7px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+.table-score { color: var(--red); font-size: 12px; font-weight: 600; }
+.table-members { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.member { display: flex; align-items: center; gap: 12px; padding: 8px; background: #1a1a1a; border-radius: 7px; }
+.member-avatar {
+  width: 36px; height: 36px; border-radius: 50%; flex: none;
+  background: linear-gradient(135deg, var(--red-dark), var(--red));
+  display: grid; place-items: center; font-weight: 700; font-size: 15px;
+}
+.member-avatar.big { width: 48px; height: 48px; font-size: 20px; }
+.member-info, .person-head > div:last-child { display: flex; flex-direction: column; }
+.member-info b, .person-head b { font-size: 14px; }
+.member-info span, .person-head span { color: var(--gray); font-size: 11px; margin-top: 2px; }
+.empty-admin { text-align: center; color: var(--gray); padding: 50px 20px; font-size: 14px; }
+.people-list { display: flex; flex-direction: column; gap: 12px; }
+.person-card { background: rgba(20,20,20,.85); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.person-head { display: flex; align-items: center; gap: 12px; }
+.person-tags { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.person-tags span { color: var(--red); font-size: 12px; }
+.person-top { margin-top: 10px; color: var(--gray); font-size: 12px; }
+.person-top b { color: var(--ink); font-weight: 600; }
+
+/* ---------- Toast ---------- */
+.toast-container { position: fixed; top: 70px; right: 16px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  padding: 10px 16px; border-radius: 6px; background: #333; color: #fff;
+  font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.4);
+}
+.toast.success { background: #16a34a; }
+.toast.error { background: var(--red); }
+
+@media (max-width: 400px) {
+  .hero-title { font-size: 34px; }
+  .q-title { font-size: 26px; }
+  .page { padding: 24px 18px 60px; }
+}
+
+</style>
 </head>
 <body>
-  <div id="app"></div>
-  <div id="toast-container" class="toast-container"></div>
+<div id="app"></div>
+<div id="toast-container" class="toast-container"></div>
+<script>
+/* ============================================================
+ * 交友性格题库
+ * 7 个维度，每维度 8 题，共 56 道；每次每维度抽 2 道 = 14 道 + 昵称题 = 15 道
+ * 分数区间 -2 ~ +2，用于生成性格向量与匹配
+ * 选项格式: [文本, 分数, 可选话题标签]
+ * 题型: 默认单选；第三项可标记 {type:'scale'} 打分题 / {type:'multi'} 多选
+ * ============================================================ */
 
-  <script src="js/questions.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/app.js"></script>
+const DIMENSIONS = {
+  energy:    { name: '社交能量', low: '安静充电', high: '群体发光', color: '#ef4444' },
+  pace:      { name: '熟络节奏', low: '慢热稳重', high: '快速亲近', color: '#f97316' },
+  depth:     { name: '话题深度', low: '轻松日常', high: '深度思考', color: '#eab308' },
+  plan:      { name: '计划程度', low: '随性自由', high: '井井有条', color: '#22c55e' },
+  adventure: { name: '探索欲望', low: '安稳熟悉', high: '新鲜刺激', color: '#06b6d4' },
+  humor:     { name: '幽默风格', low: '含蓄内敛', high: '热闹外放', color: '#8b5cf6' },
+  warmth:    { name: '情感表达', low: '理性克制', high: '感性温暖', color: '#ec4899' }
+};
+
+const QUESTION_BANK = {
+  energy: [
+    ['周末最理想的状态？', [['宅家安静充电', -2, '宅'], ['约三五好友小聚', 1, '聚会'], ['参加热闹的聚会', 2, '聚会']]],
+    ['一群人聊天时你通常是？', [['安静听为主', -2], ['有来有回地聊', 1], ['主动带节奏', 2]]],
+    ['社交活动结束后你需要？', [['独处回血', -2], ['看情况', 0], ['还意犹未尽', 2]]],
+    ['参加陌生聚会你一般？', [['先找熟人待着', -2], ['慢慢融入', 0], ['主动认识新朋友', 2, '拓展']]],
+    ['理想的交友方式是？', [['小而深的圈子', -2], ['都行', 0], ['认识越多越好', 2, '拓展']]],
+    ['团队活动你通常是？', [['能不去就不去', -2], ['看活动内容', 0], ['最积极的那个', 2]]],
+    ['一个人吃饭的感觉？', [['很享受', -2], ['偶尔可以', 0], ['有点不自在', 2]]],
+    ['手机里的社交通知？', [['关掉图清净', -2, '宅'], ['选择性查看', 0], ['几乎秒回', 2]]]
+  ],
+  pace: [
+    ['和新朋友相处你？', [['很久才敞开心扉', -2], ['自然发展', 0], ['很快无话不谈', 2]]],
+    ['第一次见面你通常？', [['需要一段时间铺垫', -2], ['边聊边熟悉', 0], ['一见如故', 2]]],
+    ['别人对你过度热情时？', [['有点压力', -2], ['还行', 0], ['很受用', 2]]],
+    ['你期待的聊天频率？', [['几天一次就好', -2], ['一两天一次', 0], ['最好天天聊', 2]]],
+    ['关系推进你倾向？', [['顺其自然', -2], ['看感觉', 0], ['主动往前推', 2]]],
+    ['分享心事对你来说？', [['认识很久才行', -2], ['看信任程度', 0], ['聊几次就可以', 2]]],
+    ['被突然邀约出门？', [['希望提前说', -2], ['看具体安排', 0], ['说走就走', 2, '即兴']]],
+    ['朋友圈互动你？', [['很少点赞评论', -2], ['偶尔互动', 0], ['经常互动', 2]]]
+  ],
+  depth: [
+    ['深夜聊天你更偏爱？', [['美食八卦', -2, '美食'], ['生活分享', 0], ['人生与理想', 2, '思考']]],
+    ['你朋友圈的内容多是？', [['日常碎片', -2], ['什么都发', 0], ['观点与感悟', 2, '思考']]],
+    ['约会时你喜欢聊？', [['轻松搞笑的', -2], ['什么都可以', 0], ['三观和深度话题', 2, '思考']]],
+    ['看书看片你偏好？', [['轻松娱乐', -2, '影视'], ['杂食', 0], ['烧脑深刻', 2, '读书']]],
+    ['和别人观点不同时？', [['能避就避', -2], ['偶尔讨论', 0], ['很享受辩论', 2, '思考']]],
+    ['你觉得好的聊天是？', [['不冷场就行', -2], ['有来有回', 0], ['能聊到心里去', 2, '思考']]],
+    ['面对沉重的话题？', [['想轻松一点', -2], ['可以听', 0], ['愿意深入聊', 2]]],
+    ['旅行时你更像？', [['躺平放空', -2, '宅'], ['边走边看', 0], ['人文探索', 2, '旅行']]]
+  ],
+  plan: [
+    ['旅行安排你习惯？', [['说走就走', -2, '即兴'], ['定个大方向', 0], ['详细攻略排满', 2, '旅行']]],
+    ['周末安排你？', [['随机应变', -2], ['心里有个大概', 0], ['提前排得满满', 2]]],
+    ['约会地点和流程？', [['随便都行', -2], ['一起商量', 0], ['我来规划安排', 2]]],
+    ['你的手机收藏夹？', [['几乎不用', -2], ['偶尔收藏', 0], ['分类整理整齐', 2]]],
+    ['赴约的时间观念？', [['经常踩点', -2], ['偶尔迟到', 0], ['几乎提前到', 2]]],
+    ['计划突然被打乱？', [['没关系随它去', -2], ['有点小烦', 0], ['很难受要重排', 2]]],
+    ['花钱记账这件事？', [['从不记', -2], ['大概记记', 0], ['记得很详细', 2]]],
+    ['你的目标清单？', [['基本没有', -2], ['模糊有几个', 0], ['具体且执行', 2]]]
+  ],
+  adventure: [
+    ['下馆子你更想？', [['去常去的老店', -2, '美食'], ['看大众点评', 0], ['试没吃过的新店', 2, '美食']]],
+    ['旅行目的地偏好？', [['熟悉安心的地方', -2], [' friends 推荐就行', 0], ['没去过的地方', 2, '旅行']]],
+    ['面对新鲜事物？', [['比较谨慎', -2], ['看兴趣', 0], ['来者不拒', 2]]],
+    ['刺激项目（过山车等）？', [['还是算了', -2], ['看情况', 0], ['很想尝试', 2]]],
+    ['你对生活变化的态度？', [['稳定最好', -2], ['偶尔来点变化', 0], ['经常换换更好', 2]]],
+    ['陌生人给你推荐？', [['有点犹豫', -2], ['看人', 0], ['很乐意听听', 2]]],
+    ['没吃过的奇怪食物？', [['先看看别人吃', -2], ['尝一小口', 0], ['主动去尝试', 2, '美食']]],
+    ['做个即兴的决定？', [['不太喜欢', -2], ['有时可以', 0], ['很刺激很好', 2, '即兴']]]
+  ],
+  humor: [
+    ['你的笑点更偏？', [['冷笑话和细节', -2], ['什么都能笑', 0], ['夸张搞笑的', 2]]],
+    ['群聊里你的角色？', [['潜水观察', -2], ['偶尔冒个头', 0], ['活跃气氛那个', 2]]],
+    ['表达喜欢的方式？', [['含蓄内敛', -2], ['看场合', 0], ['直白又热烈', 2]]],
+    [' self-deprecating 自嘲？', [['很少', -2], ['偶尔', 0], ['经常拿自己开涮', 2]]],
+    ['聊天时的表情包？', [['以文字为主', -2], ['文字图片混用', 0], ['表情包狂魔', 2]]],
+    ['讲笑话的水平？', [['容易冷场', -2], ['一般般', 0], ['朋友眼中的段子手', 2]]],
+    ['被朋友开玩笑时？', [['不太习惯', -2], ['看分寸', 0], ['乐在其中', 2]]],
+    ['喜欢的聚会氛围？', [['安静舒服', -2], ['热闹适中', 0], ['越嗨越好', 2]]]
+  ],
+  warmth: [
+    ['朋友心情不好时你？', [['帮他分析解决', -2], ['陪着听听', 0], ['直接共情安慰', 2]]],
+    ['表达感谢的方式？', [['心里记着就好', -2], ['说声谢谢', 0], ['热情地表达出来', 2]]],
+    ['做决定主要靠？', [['逻辑和理性', -2], ['两者结合', 0], ['跟着感觉走', 2]]],
+    ['你容易感动吗？', [['很少', -2], ['偶尔', 0], ['很容易被打动', 2]]],
+    ['和朋友起冲突后？', [['就事论事', -2], ['先冷处理', 0], ['主动去修复关系', 2]]],
+    ['送礼物你更看重？', [['实用为主', -2], ['用心挑选', 0], ['仪式感拉满', 2]]],
+    ['被别人误解时？', [['懒得解释', -2], ['看情况', 0], ['一定要说清楚', 2]]],
+    ['你理想的关系是？', [['理性经营', -2], ['看缘分', 0], ['全心全意投入', 2]]]
+  ]
+};
+
+// 昵称题（固定第一题）
+const NAME_QUESTION = {
+  id: 'nickname', type: 'text', dim: null,
+  title: '怎么称呼你',
+  subtitle: '写个你希望被叫的名字，不用真名',
+  placeholder: '比如：阿哲'
+};
+
+// 武汉各区 -> 片区（用于就近并桌）
+const WUHAN_ZONES = {
+  '江岸区': '汉口', '江汉区': '汉口', '硚口区': '汉口', '东西湖区': '汉口', '黄陂区': '汉口', '汉南区': '汉口',
+  '武昌区': '武昌', '青山区': '武昌', '洪山区': '武昌', '东湖高新区': '武昌', '长江新区': '武昌', '江夏区': '武昌',
+  '汉阳区': '汉阳', '蔡甸区': '汉阳', '武汉经开区': '汉阳',
+  '新洲区': '远郊'
+};
+const WUHAN_AREAS = Object.keys(WUHAN_ZONES);
+
+// 额外信息题（在性格题后固定问，用于展示资料）
+const PROFILE_QUESTIONS = [
+  { id: 'city', type: 'select', dim: null, title: '你在武汉哪个区', subtitle: '方便按区域给你配桌', options: WUHAN_AREAS.map(a => [a]) },
+  { id: 'topic', type: 'multi', dim: null, title: '想聊点什么', subtitle: '最多选 3 个，选完点下一步', options: [
+    ['旅行', '旅行'], ['电影', '影视'], ['美食', '美食'], ['读书', '读书'], ['音乐', '音乐'],
+    ['游戏', '游戏'], ['运动', '运动'], ['摄影', '摄影'], ['宠物', '宠物'], ['咖啡', '美食'],
+    ['思考人生', '思考'], ['宅家', '宅'], ['新鲜体验', '即兴'], ['其他', '其他']
+  ]}
+];
+
+// 洗牌
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// 生成一份 15 题问卷：昵称(1) + 每维度2题(14)
+function drawQuiz() {
+  const picked = [NAME_QUESTION];
+  Object.keys(DIMENSIONS).forEach(dim => {
+    shuffle(QUESTION_BANK[dim]).slice(0, 2).forEach((q, i) => {
+      picked.push({
+        id: dim + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+        dim,
+        title: q[0],
+        options: q[1],
+        type: q[2] && q[2].type ? q[2].type : 'single'
+      });
+    });
+  });
+  // 打乱性格题顺序，但昵称始终第一
+  const rest = shuffle(picked.slice(1));
+  return picked.slice(0, 1).concat(rest, PROFILE_QUESTIONS);
+}
+
+/* ============================================================
+ * 数据层：localStorage 持久化 + 性格画像计算 + 匹配算法
+ * ============================================================ */
+
+const STORE_KEY = 'onlyu_profiles_v1';
+const ADMIN_KEY = 'onlyu_admin_token_v1';
+
+function loadProfiles() {
+  try {
+    return JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveProfile(profile) {
+  const list = loadProfiles();
+  profile.id = profile.id || ('u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+  profile.createdAt = profile.createdAt || new Date().toISOString();
+  list.push(profile);
+  localStorage.setItem(STORE_KEY, JSON.stringify(list));
+  return profile;
+}
+
+function clearProfiles() {
+  localStorage.removeItem(STORE_KEY);
+}
+
+// 计算性格向量：每个维度取所有相关题的分数平均值（-2 ~ 2）
+function computeVector(answers, quiz) {
+  const buckets = {};
+  quiz.forEach(q => {
+    if (!q.dim) return;
+    const ans = answers[q.id];
+    if (ans === undefined || ans === null) return;
+    let score = 0;
+    if (typeof ans === 'string') {
+      const opt = q.options.find(o => o[0] === ans);
+      if (opt) score = Number(opt[1]) || 0;
+    } else if (Array.isArray(ans)) {
+      // 多选题：取所选选项平均分
+      const scores = ans.map(a => {
+        const opt = q.options.find(o => o[0] === a);
+        return opt ? Number(opt[1]) || 0 : 0;
+      }).filter(n => !isNaN(n));
+      score = scores.length ? scores.reduce((x, y) => x + y, 0) / scores.length : 0;
+    } else if (typeof ans === 'number') {
+      score = ans;
+    }
+    (buckets[q.dim] = buckets[q.dim] || []).push(score);
+  });
+  const vector = {};
+  Object.keys(DIMENSIONS).forEach(dim => {
+    const arr = buckets[dim] || [];
+    vector[dim] = arr.length ? arr.reduce((x, y) => x + y, 0) / arr.length : 0;
+  });
+  return vector;
+}
+
+// 提取话题标签
+function computeTags(answers, quiz) {
+  const tags = {};
+  quiz.forEach(q => {
+    const ans = answers[q.id];
+    if (ans === undefined) return;
+    const collect = val => {
+      const opt = q.options && q.options.find(o => o[0] === val);
+      if (opt && opt[2] && typeof opt[2] === 'string') tags[opt[2]] = (tags[opt[2]] || 0) + 1;
+    };
+    if (Array.isArray(ans)) ans.forEach(collect);
+    else collect(ans);
+  });
+  // 加上"想聊点什么"多选的标签
+  const topicAns = answers['topic'];
+  if (Array.isArray(topicAns)) {
+    topicAns.forEach(t => {
+      const opt = (PROFILE_QUESTIONS[1].options || []).find(o => o[0] === t);
+      if (opt && opt[1]) tags[opt[1]] = (tags[opt[1]] || 0) + 2;
+    });
+  }
+  return Object.keys(tags).sort((a, b) => tags[b] - tags[a]).slice(0, 5);
+}
+
+// 匹配度：向量距离换算成百分比（距离越小分越高）
+function matchScore(v1, v2) {
+  const dims = Object.keys(DIMENSIONS);
+  let sq = 0;
+  dims.forEach(d => {
+    const diff = (v1[d] || 0) - (v2[d] || 0);
+    sq += diff * diff;
+  });
+  const dist = Math.sqrt(sq / dims.length);
+  // 最大距离约 4，映射到 0-100
+  return Math.max(50, Math.round(100 - dist * 25));
+}
+
+// 共同话题
+function commonTags(t1, t2) {
+  return (t1 || []).filter(t => (t2 || []).includes(t));
+}
+
+// 按区域配桌：每桌 6 人，同区优先，不足则同片区就近并桌
+function buildTables(profiles, size = 6) {
+  const zoneOf = p => (typeof WUHAN_ZONES !== 'undefined' && WUHAN_ZONES[p.city]) || '其他';
+  const pool = profiles.slice();
+  const tables = [];
+
+  // 先按「区」分组，同区内部按填写时间排
+  const byArea = {};
+  pool.forEach(p => {
+    const key = p.city || '未填区域';
+    (byArea[key] = byArea[key] || []).push(p);
+  });
+
+  // 片区顺序：汉口、武昌、汉阳、远郊、其他，用于就近并桌
+  const zoneOrder = ['汉口', '武昌', '汉阳', '远郊', '其他'];
+  const areaKeys = Object.keys(byArea).sort((a, b) => {
+    const za = zoneOrder.indexOf(zoneOf(byArea[a][0]));
+    const zb = zoneOrder.indexOf(zoneOf(byArea[b][0]));
+    return za - zb;
+  });
+
+  // 把各区的人依次放入「待分组池」，相邻区自然挨在一起
+  const queue = [];
+  areaKeys.forEach(k => queue.push(...byArea[k]));
+
+  // 贪心凑桌：固定从队首取人，优先补充同片区的人，其次最近的
+  while (queue.length >= size) {
+    const seed = queue.shift();
+    const seedZone = zoneOf(seed);
+    const group = [seed];
+    while (group.length < size && queue.length) {
+      // 打分：同片区 +10，再叠加性格匹配度，优先 closest
+      let bestIdx = 0, bestScore = -Infinity;
+      queue.forEach((cand, idx) => {
+        const same = zoneOf(cand) === seedZone ? 10 : 0;
+        const s = same + matchScore(seed.vector, cand.vector) / 10;
+        if (s > bestScore) { bestScore = s; bestIdx = idx; }
+      });
+      group.push(queue.splice(bestIdx, 1)[0]);
+    }
+    const zones = [...new Set(group.map(zoneOf))];
+    let total = 0, cnt = 0;
+    for (let i = 0; i < group.length; i++) {
+      for (let j = i + 1; j < group.length; j++) { total += matchScore(group[i].vector, group[j].vector); cnt++; }
+    }
+    tables.push({ members: group, avgScore: cnt ? Math.round(total / cnt) : 100, zones });
+  }
+  return { tables, remaining: queue };
+}
+
+// 为某人找最匹配的 N 个人（用于个人报告展示）
+function topMatches(profile, profiles, n = 5) {
+  return profiles.filter(p => p.id !== profile.id)
+    .map(p => ({ profile: p, score: matchScore(profile.vector, p.vector), common: commonTags(profile.tags, p.tags) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, n);
+}
+
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+/* ============================================================
+ * OnlyU 性格匹配 - 主应用
+ * 页面: home 首页 / quiz 填写 / done 完成 / admin 管理后台
+ * ============================================================ */
+
+const APP = document.getElementById('app');
+let state = {
+  page: 'home',
+  quiz: [],
+  qIndex: 0,
+  answers: {},
+  adminAuthed: false,
+  adminTab: 'tables'
+};
+
+function navigate(page) {
+  state.page = page;
+  window.scrollTo(0, 0);
+  render();
+}
+
+function toast(msg, type = '') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = (type === 'success' ? '✓ ' : type === 'error' ? '✕ ' : '') + escapeHtml(msg);
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+
+/* ---------------- 公共头部 ---------------- */
+function header() {
+  return `
+  <header class="oh">
+    <div class="oh-in">
+      <div class="logo" onclick="navigate('home')"><span>Only</span><b>U</b></div>
+    </div>
+  </header>`;
+}
+
+/* ---------------- 装饰层（红色斜线 + 网格） ---------------- */
+function deco() {
+  return `<div class="deco">
+    <div class="grid-bg"></div>
+    <svg class="slash" viewBox="0 0 390 844" preserveAspectRatio="none">
+      <path d="M-50 130 L450 -20" />
+      <path d="M-50 152 L450 2" />
+      <path d="M-50 620 L450 470" />
+      <path d="M-50 645 L450 495" />
+      <path d="M-50 840 L450 690" />
+    </svg>
+  </div>`;
+}
+
+/* ---------------- 首页 ---------------- */
+function renderHome() {
+  const count = loadProfiles().length;
+  APP.innerHTML = `
+  ${header()}${deco()}
+  <main class="page home-page">
+    <div class="tagline"><span>盲盒聚会</span></div>
+    <h1 class="hero-title">同频共振<br><em>不同频，不成局</em></h1>
+    <p class="lead">3分钟填完你的资料</p>
+    <p class="lead-sub">我们按性格、话题和节奏，给你配一张桌<br>每场 <b>6 人</b>，满员开席</p>
+
+    <div class="steps">
+      <div class="step"><div class="num">1</div><div class="txt"><b>填资料</b><span>性格、行业、想聊什么</span></div></div>
+      <div class="step"><div class="num">2</div><div class="txt"><b>我们配桌</b><span>能聊到一块的坐一起</span></div></div>
+      <div class="step"><div class="num">3</div><div class="txt"><b>到场开聊</b><span>有话题卡兜底，不会冷场</span></div></div>
+    </div>
+
+    <button class="big-btn" onclick="startQuiz()">开始填写</button>
+    <p class="foot-note">已有 ${count} 位伙伴完成测试 · <a href="javascript:navigate('admin')">管理入口</a></p>
+  </main>`;
+}
+
+/* ---------------- 问卷页 ---------------- */
+function startQuiz() {
+  state.quiz = drawQuiz();
+  state.qIndex = 0;
+  state.answers = {};
+  navigate('quiz');
+}
+
+function renderQuiz() {
+  const q = state.quiz[state.qIndex];
+  if (!q) return renderDone();
+  const total = state.quiz.length;
+  const progress = Math.min(state.qIndex + 1, total);
+  const pad = String(progress).padStart(2, '0');
+
+  let body = '';
+  if (q.type === 'select') {
+    const cur = state.answers[q.id] || '';
+    body = `<select class="area-select" id="answer-select" onchange="pickSelect(this.value)">
+      <option value="">请选择你所在的区</option>
+      ${q.options.map(o => `<option value="${escapeHtml(o[0])}" ${cur === o[0] ? 'selected' : ''}>${escapeHtml(o[0])}</option>`).join('')}
+    </select>`;
+  } else if (q.type === 'text') {
+    body = `<input class="fill-input" id="answer-input" type="text" placeholder="${escapeHtml(q.placeholder || '')}"
+      value="${escapeHtml(state.answers[q.id] || '')}" autocomplete="off">`;
+  } else if (q.type === 'multi') {
+    const cur = state.answers[q.id] || [];
+    body = `<div class="opt-list">${q.options.map(o => `
+      <label class="opt ${cur.includes(o[0]) ? 'sel' : ''}" onclick="toggleMulti('${escapeHtml(o[0])}')">
+        <span class="checkbox">${cur.includes(o[0]) ? '✓' : ''}</span>
+        <span>${escapeHtml(o[0])}</span>
+      </label>`).join('')}</div>`;
+  } else {
+    const cur = state.answers[q.id];
+    body = `<div class="opt-list">${q.options.map(o => `
+      <label class="opt ${cur === o[0] ? 'sel' : ''}" onclick="pick('${escapeHtml(o[0])}')">
+        <span class="radio">${cur === o[0] ? '●' : ''}</span>
+        <span>${escapeHtml(o[0])}</span>
+      </label>`).join('')}</div>`;
+  }
+
+  APP.innerHTML = `
+  ${header()}${deco()}
+  <main class="page quiz-page">
+    <div class="quiz-progress"><span>${pad}</span> / ${total}</div>
+    <div class="q-block">
+      <div class="q-mark">Q.${pad}</div>
+      <h2 class="q-title">${escapeHtml(q.title)}</h2>
+      ${q.subtitle ? `<p class="q-sub">${escapeHtml(q.subtitle)}</p>` : ''}
+      ${body}
+      <div class="q-error" id="q-error"></div>
+    </div>
+    <div class="quiz-actions">
+      ${state.qIndex > 0 ? `<button class="back-btn" onclick="prevQ()">← 返回上一步</button>` : '<span></span>'}
+      <button class="next-btn ${(state.answers[q.id] === undefined || state.answers[q.id] === '' || (Array.isArray(state.answers[q.id]) && !state.answers[q.id].length)) ? 'off' : ''}" id="next-btn" onclick="nextQ()">${state.qIndex >= state.quiz.length - 1 ? '提交' : '下一步'}</button>
+    </div>
+  </main>`;
+
+  if (q.type === 'text') {
+    const inp = document.getElementById('answer-input');
+    inp.focus();
+    inp.addEventListener('input', e => {
+      state.answers[q.id] = e.target.value;
+      const btn = document.getElementById('next-btn');
+      if (btn) btn.classList.toggle('off', !e.target.value.trim());
+    });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') nextQ(); });
+  }
+}
+
+function pick(val) {
+  const q = state.quiz[state.qIndex];
+  state.answers[q.id] = val;
+  renderQuiz();
+}
+
+function pickSelect(val) {
+  const q = state.quiz[state.qIndex];
+  state.answers[q.id] = val;
+  const btn = document.getElementById('next-btn');
+  if (btn) btn.classList.toggle('off', !val);
+}
+
+function toggleMulti(val) {
+  const q = state.quiz[state.qIndex];
+  const cur = state.answers[q.id] || [];
+  const idx = cur.indexOf(val);
+  if (idx >= 0) cur.splice(idx, 1);
+  else {
+    if (cur.length >= 3 && q.id === 'topic') { toast('最多选 3 个', 'error'); return; }
+    cur.push(val);
+  }
+  state.answers[q.id] = cur;
+  renderQuiz();
+}
+
+function nextQ() {
+  const q = state.quiz[state.qIndex];
+  const ans = state.answers[q.id];
+  const empty = ans === undefined || ans === '' || (Array.isArray(ans) && ans.length === 0);
+  if (empty) {
+    document.getElementById('q-error').textContent = '先填写一下再继续吧';
+    return;
+  }
+  if (state.qIndex < state.quiz.length - 1) {
+    state.qIndex++;
+    renderQuiz();
+  } else {
+    submitQuiz();
+  }
+}
+
+function prevQ() {
+  if (state.qIndex > 0) { state.qIndex--; renderQuiz(); }
+}
+
+function submitQuiz() {
+  const vector = computeVector(state.answers, state.quiz);
+  const tags = computeTags(state.answers, state.quiz);
+  const profile = {
+    nickname: state.answers['nickname'] || '匿名伙伴',
+    city: state.answers['city'] || '',
+    topics: state.answers['topic'] || [],
+    vector, tags,
+    raw: state.answers,
+    quizIds: state.quiz.map(q => q.id)
+  };
+  saveProfile(profile);
+  state.lastProfile = profile;
+  navigate('done');
+}
+
+/* ---------------- 完成页 ---------------- */
+function renderDone() {
+  const p = state.lastProfile;
+  if (!p) return renderHome();
+  APP.innerHTML = `
+  ${header()}${deco()}
+  <main class="page done-page">
+    <div class="done-icon">✓</div>
+    <h2 class="done-title">搞定，${escapeHtml(p.nickname)}！</h2>
+    <p class="done-sub">你的资料已记录<br>我们会按性格和话题，把你和对的人放到一桌</p>
+    <div class="done-card">
+      <div class="done-card-h">你的性格画像</div>
+      ${Object.keys(DIMENSIONS).map(d => {
+        const v = p.vector[d] || 0;
+        const pct = Math.round((v + 2) / 4 * 100);
+        return `<div class="bar-row"><span class="bar-label">${DIMENSIONS[d].name}</span>
+          <span class="bar-track"><span class="bar-fill" style="width:${pct}%;background:${DIMENSIONS[d].color}"></span></span>
+          <span class="bar-val">${v > 0.3 ? DIMENSIONS[d].high : v < -0.3 ? DIMENSIONS[d].low : '中间'}</span></div>`;
+      }).join('')}
+      ${p.tags.length ? `<div class="done-tags">${p.tags.map(t => `<span>#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+    </div>
+    <button class="big-btn" onclick="navigate('home')">返回首页</button>
+  </main>`;
+}
+
+/* ---------------- 管理后台 ---------------- */
+function renderAdmin() {
+  if (!state.adminAuthed) {
+    APP.innerHTML = `
+    ${header()}${deco()}
+    <main class="page admin-login-page">
+      <div class="login-card">
+        <div class="login-icon">🔒</div>
+        <h2>管理员登录</h2>
+        <p>配桌结果仅管理员可见</p>
+        <input class="fill-input" id="admin-pwd" type="password" placeholder="输入管理密码" onkeydown="if(event.key==='Enter')adminLogin()">
+        <div class="q-error" id="q-error"></div>
+        <button class="big-btn" onclick="adminLogin()">进入后台</button>
+        <p class="hint">默认密码：onlyu2026</p>
+      </div>
+    </main>`;
+    return;
+  }
+  const profiles = loadProfiles();
+  APP.innerHTML = `
+  ${header()}${deco()}
+  <main class="page admin-page">
+    <div class="admin-head">
+      <h2>配桌管理后台</h2>
+      <div class="admin-actions">
+        <button class="btn-ghost-sm" onclick="exportCSV()">导出CSV</button>
+        <button class="btn-ghost-sm" onclick="clearAll()">清空数据</button>
+        <button class="btn-ghost-sm" onclick="logout()">退出</button>
+      </div>
+    </div>
+    <div class="summary">
+      <div class="sum-card"><span>已填人数</span><b>${profiles.length}</b></div>
+      <div class="sum-card"><span>可开桌数</span><b>${Math.floor(profiles.length / 6)}</b></div>
+      <div class="sum-card"><span>等待人数</span><b>${profiles.length % 6}</b></div>
+    </div>
+    <div class="tabs">
+      <button class="${state.adminTab === 'tables' ? 'on' : ''}" onclick="switchTab('tables')">配桌结果</button>
+      <button class="${state.adminTab === 'people' ? 'on' : ''}" onclick="switchTab('people')">全部成员</button>
+    </div>
+    <div id="admin-content">${state.adminTab === 'tables' ? tablesView(profiles) : peopleView(profiles)}</div>
+  </main>`;
+}
+
+function adminLogin() {
+  const pwd = document.getElementById('admin-pwd').value;
+  if (pwd === 'onlyu2026') { state.adminAuthed = true; renderAdmin(); }
+  else document.getElementById('q-error').textContent = '密码不对，再试试';
+}
+
+function logout() { state.adminAuthed = false; renderAdmin(); }
+function switchTab(tab) { state.adminTab = tab; renderAdmin(); }
+
+function tablesView(profiles) {
+  if (!profiles.length) return emptyAdmin();
+  const { tables, remaining } = buildTables(profiles, 6);
+  if (!tables.length) return `<div class="empty-admin">还差 ${6 - profiles.length} 人就能开第一桌了</div>`;
+  return tables.map((t, i) => `
+    <div class="table-card">
+      <div class="table-head">
+        <span class="table-no">第 ${i + 1} 桌 <em class="zone-tag">${(t.zones || []).join(' / ')}</em></span>
+        <span class="table-score">平均匹配度 ${t.avgScore}%</span>
+      </div>
+      <div class="table-members">
+        ${t.members.map(m => `
+          <div class="member">
+            <div class="member-avatar">${escapeHtml(m.nickname.slice(0, 1))}</div>
+            <div class="member-info"><b>${escapeHtml(m.nickname)}</b><span>${escapeHtml(m.city || '区域未填')} · ${(m.tags || []).slice(0, 3).map(t => '#' + escapeHtml(t)).join(' ') || '暂无标签'}</span></div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('') + (remaining.length ? `<div class="empty-admin">还有 ${remaining.length} 人等待凑桌：${remaining.map(p => escapeHtml(p.nickname)).join('、')}</div>` : '');
+}
+
+function peopleView(profiles) {
+  if (!profiles.length) return emptyAdmin();
+  return `<div class="people-list">${profiles.map(p => {
+    const top = topMatches(p, profiles, 3);
+    return `<div class="person-card">
+      <div class="person-head">
+        <div class="member-avatar big">${escapeHtml(p.nickname.slice(0, 1))}</div>
+        <div><b>${escapeHtml(p.nickname)}</b><span>${escapeHtml(p.city || '区域未填')} · ${fmtDate(p.createdAt)}</span></div>
+      </div>
+      <div class="person-tags">${(p.tags || []).map(t => `<span>#${escapeHtml(t)}</span>`).join('')}</div>
+      <div class="person-top">最佳匹配：${top.map(t => `<b>${escapeHtml(t.profile.nickname)} ${t.score}%</b>`).join('　') || '暂无'}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function emptyAdmin() {
+  return `<div class="empty-admin">还没有人填写问卷。把问卷链接或二维码发给伙伴们吧！</div>`;
+}
+
+function exportCSV() {
+  const profiles = loadProfiles();
+  if (!profiles.length) { toast('还没有数据', 'error'); return; }
+  const dims = Object.keys(DIMENSIONS);
+  const head = ['昵称', '武汉区域', '片区', '想聊什么', '标签', '提交时间', ...dims.map(d => DIMENSIONS[d].name)].join(',');
+  const rows = profiles.map(p => [
+    p.nickname, p.city, (typeof WUHAN_ZONES !== 'undefined' && WUHAN_ZONES[p.city]) || '其他',
+    (p.topics || []).join('|'), (p.tags || []).join('|'), fmtDate(p.createdAt),
+    ...dims.map(d => (p.vector[d] || 0).toFixed(2))
+  ].map(x => `"${String(x).replace(/"/g, '""')}"`).join(','));
+  const blob = new Blob(['\ufeff' + head + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'OnlyU成员数据.csv';
+  a.click();
+  toast('已导出 CSV', 'success');
+}
+
+function clearAll() {
+  if (!confirm('确定清空所有填写数据吗？此操作不可恢复。')) return;
+  clearProfiles();
+  renderAdmin();
+  toast('数据已清空', 'success');
+}
+
+/* ---------------- 路由 ---------------- */
+function render() {
+  switch (state.page) {
+    case 'quiz': renderQuiz(); break;
+    case 'done': renderDone(); break;
+    case 'admin': renderAdmin(); break;
+    default: renderHome();
+  }
+}
+
+render();
+
+</script>
 </body>
 </html>
